@@ -3569,7 +3569,8 @@ function cvSuggestFor(catName, catId){
  let user=[];
  if(catId && CV_USER_ITEMS[catId]) user=CV_USER_ITEMS[catId];
  const merged=[...user, ...base.filter(n=>!user.includes(n))];
- return cvSortByFreq(merged);
+ // 가나다순 정렬
+ return merged.slice().sort((a,b)=>String(a).localeCompare(String(b),'ko'));
 }
 // 전체 상품 풀(자동완성용) — {name, cat}
 function cvAllSuggestions(){
@@ -5733,7 +5734,7 @@ function cvRenderMain(el){
  <div class="cv-input-sheet" id="cvInputSheet">
   <button class="cv-sheet-close" onclick="cvCloseInput()">✕</button>
   <div class="cv-input-cats" id="cvInputCats"></div>
-  <div class="cv-suggest-wrap" id="cvSuggestWrap"><div class="cv-suggest-label">🔥 자주 살수록 앞에 와요 · 탭하면 추가</div><div class="cv-suggest-chips" id="cvSuggestChips"></div></div>
+  <div class="cv-suggest-wrap" id="cvSuggestWrap"><div class="cv-suggest-label">🛒 자주 사는 품목 (가나다순) · 탭하면 추가</div><div class="cv-suggest-chips" id="cvSuggestChips"></div></div>
   <div class="cv-input-row" style="position:relative">
    <div class="cv-autocomplete" id="cvAutocomplete"></div>
    <input class="cv-input" id="cvInput" placeholder="기타 구매 목록 입력하세요" autocomplete="off" oninput="cvOnInput(this.value)" onkeydown="if(event.key==='Enter')cvAddItem()">
@@ -5781,9 +5782,8 @@ function cvRenderSuggest(){
  const existing=new Set(CV.items.filter(i=>(i.date||'')===CV.activeDate && i.catId===cvInputCat).map(i=>i.text));
  chips.innerHTML=list.map(name=>{
   const added=existing.has(name);
-  const hot=cvFreq(name)>=3 && !added;
-  const cls = added ? 'cv-sugg in' : (hot ? 'cv-sugg hot' : 'cv-sugg');
-  return `<button class="${cls}" onclick="cvAddSuggested('${cvEsc(name).replace(/'/g,"\\'")}')">${hot?'🔥 ':''}${cvEsc(name)}</button>`;
+  const cls = added ? 'cv-sugg in' : 'cv-sugg';
+  return `<button class="${cls}" onclick="cvAddSuggested('${cvEsc(name).replace(/'/g,"\\'")}')">${cvEsc(name)}</button>`;
  }).join('');
 }
 let cvIdSeq = 0;
@@ -6066,7 +6066,7 @@ function cvRenderDetail(el){
  <div class="cv-input-sheet" id="cvInputSheet">
   <button class="cv-sheet-close" onclick="cvCloseInput()">✕</button>
   <div class="cv-input-cats" id="cvInputCats"></div>
-  <div class="cv-suggest-wrap" id="cvSuggestWrap"><div class="cv-suggest-label">🛒 자주 사는 상품 — 탭하면 바로 추가</div><div class="cv-suggest-chips" id="cvSuggestChips"></div></div>
+  <div class="cv-suggest-wrap" id="cvSuggestWrap"><div class="cv-suggest-label">🛒 자주 사는 품목 (가나다순) · 탭하면 추가</div><div class="cv-suggest-chips" id="cvSuggestChips"></div></div>
   <div class="cv-input-row" style="position:relative"><div class="cv-autocomplete" id="cvAutocomplete"></div><input class="cv-input" id="cvInput" placeholder="${cvEsc(cat.name)} 품목 입력" autocomplete="off" oninput="cvOnInput(this.value)" onkeydown="if(event.key==='Enter')cvAddItem()"><button class="cv-input-add" onclick="cvAddItem()">추가</button></div>
  </div>`;
 }
