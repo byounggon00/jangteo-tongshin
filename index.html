@@ -283,7 +283,9 @@
 .cv-sheet-backdrop.open{opacity:1;pointer-events:auto}
 /* 카테고리 상세 페이지 */
 .cv-detail-list{display:flex;flex-direction:column;padding:12px 14px 90px;gap:8px}
-.cv-drow{display:flex;flex-direction:column;gap:11px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:15px;transition:border-color .12s}
+.cv-drow{display:flex;flex-direction:column;gap:11px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:15px;transition:border-color .12s,opacity .2s,background .2s}
+.cv-drow.done{opacity:.5;background:var(--bg2)}
+.cv-drow.done .cv-drow-total{color:var(--text3);text-decoration:line-through}
 .cv-drow-top{display:flex;align-items:center;gap:11px}
 .cv-drow-check{width:24px;height:24px;border-radius:50%;border:2px solid;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;transition:all .12s}
 .cv-drow-check.done{border-color:transparent}
@@ -1875,7 +1877,7 @@ function renderGrid(){
  if(prev) prev.style.display='none';
  }
  });
- setTimeout(initAllSliders, 50);
+ // 슬라이드는 CSS flex 레이아웃(.gi-photos-strip)으로 자동 배치되므로 별도 초기화 불필요
  // 스와이프 초기화
  setTimeout(function(){
   S.posts.forEach(function(p){
@@ -1886,21 +1888,7 @@ function renderGrid(){
   });
  },100);
 }
-function initAllSliders(){
- document.querySelectorAll('.gi-photos-strip').forEach(strip=>{
- const slides = strip.querySelectorAll('.gi-photo-slide');
- if(slides.length <= 1) return;
- slides.forEach((sl, i)=>{
- sl.style.position = 'absolute';
- sl.style.top = '0';
- sl.style.left = '0';
- sl.style.width = '100%';
- sl.style.height = '100%';
- sl.style.transform = `translateX(${i * 100}%)`;
- sl.style.transition = 'transform .3s ease';
- });
- });
-}
+function initAllSliders(){ /* deprecated: CSS flex 레이아웃으로 대체됨 */ }
 function filterMkt(mkt, el){
  S.market = mkt;
  if(el){ document.querySelectorAll('.mchip').forEach(c=>c.classList.toggle('on',c===el)); }
@@ -3861,9 +3849,8 @@ function cvDateLabel(key){
 function cvActiveItems(){ return CV.items.filter(i=>(i.date||'')===CV.activeDate); }
 // 장보기 품목 가나다순 정렬 (구매 완료 항목은 아래로, 각 그룹 내 ㄱㄴㄷ순)
 function cvSortKr(items){
+ // 구매 여부와 상관없이 순수 가나다순 (구매해도 자리 안 바뀌고 회색 처리만)
  return items.slice().sort(function(a,b){
-  // 미구매 먼저, 구매완료 나중
-  if(!!a.done !== !!b.done) return a.done ? 1 : -1;
   return (a.text||'').localeCompare(b.text||'', 'ko');
  });
 }
@@ -6003,7 +5990,7 @@ function cvDetailRowHTML(i, cat){
  }
  const mkt = cvItemMarket(i);
  const mktChip = `<button class="cv-mkt-chip${mkt?' set':''}" onclick="cvPickMarket('${i.id}')">📍 ${mkt?cvEsc(mkt):'시장'}</button>`;
- return `<div class="cv-drow">
+ return `<div class="cv-drow${i.done?' done':''}">
    <div class="cv-drow-top">
     <span class="cv-drow-check${i.done?' done':''}" style="border-color:${cat.color};${i.done?`background:${cat.color}`:''}" onclick="cvToggle('${i.id}')"></span>
     <div class="cv-drow-main"><div class="cv-drow-text${i.done?' done':''}">${cvEsc(i.text)}</div>${i.qty?`<div class="cv-drow-qty">${cvEsc(i.qty)}</div>`:''}</div>
