@@ -587,7 +587,7 @@
 </div><nav class="bottom-nav"><button class="bnav-btn on" id="bnav-home" onclick="bnavClick('home',this)" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg></button><button class="bnav-btn accent" id="bnav-sale" onclick="bnavClick('sale',this)" aria-label="마감세일"><svg viewBox="0 0 24 24"><path d="M13 2 4 13.5h6L11 22l9-11.5h-6z" stroke-linejoin="round"/></svg><span class="bnav-badge" id="sale-badge"></span></button><button class="bnav-btn accent" id="bnav-map" onclick="bnavClick('map',this)" aria-label="작전지도"><svg viewBox="0 0 24 24"><path d="M6 21V3" stroke-linecap="round"/><path d="M6 3.5l12 3.5-12 3.5z" stroke-linejoin="round"/></svg></button><button class="bnav-btn" id="bnav-checklist" onclick="bnavClick('checklist',this)" aria-label="장보기"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2 3h2.2l2.3 12.2a1.2 1.2 0 0 0 1.2 1h9a1.2 1.2 0 0 0 1.2-.95L20.5 7H6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bnav-badge" id="cl-badge"></span></button><button class="bnav-btn" id="bnav-profile" onclick="openProfile()" aria-label="내 페이지"><span class="bnav-avatar" id="bnavProfileIcon"></span></button>
 </nav><div class="cvdlg-back" id="cvDlgBack"><div class="cvdlg"><div class="cvdlg-title" id="cvDlgTitle"></div><div class="cvdlg-msg" id="cvDlgMsg" style="display:none"></div><input class="cvdlg-input" id="cvDlgInput" type="text"><div class="cvdlg-btns"><button class="cvdlg-btn cancel" id="cvDlgCancel">취소</button><button class="cvdlg-btn ok" id="cvDlgOk">확인</button></div></div></div><div class="cloverlay" id="cloverlay" onclick="closeCLOut(event)"><div class="clmodal"><div class="cl-hdr"><span style="font-size:18px">📋</span><div class="cl-hdr-title">장보기 체크리스트</div><button class="cl-close" onclick="closeCL()">✕</button></div><div class="cl-budget-bar" id="clBudgetBar"><div class="cl-budget-info"><div class="cl-budget-title">예산</div><div class="cl-budget-nums"><span class="cl-budget-spent" id="clBudgetSpent">0원</span><span class="cl-budget-total" id="clBudgetTotal">/ 설정 안 됨</span></div><div class="cl-budget-prog"><div class="cl-budget-fill" id="clBudgetFill" style="width:0%"></div></div></div><button class="cl-budget-edit" onclick="setBudget()">예산 설정</button></div><div class="cl-toolbar"><button class="cl-tool-btn on" id="clViewAll" onclick="switchCLView('all',this)">전체</button><button class="cl-tool-btn" id="clViewTodo" onclick="switchCLView('todo',this)">미완료</button><button class="cl-tool-btn" id="clViewDone" onclick="switchCLView('done',this)">완료</button><div class="cl-tool-sep"></div><button class="cl-tool-btn" onclick="loadFavoriteList()" title="단골 목록 불러오기">⭐ 단골</button><button class="cl-tool-btn" onclick="shareCL()" title="공유">🔗 공유</button><button class="cl-tool-btn" onclick="clearDoneCL()">완료 지우기</button></div><div class="cl-favorites-list" id="clFavList"><div class="cl-fav-title">⭐ 단골 장보기 — 탭하면 바로 추가</div><div class="cl-fav-items" id="clFavItems"></div></div><div class="cl-progress"><div class="cl-prog-bar"><div class="cl-prog-fill" id="clProgFill" style="width:0%"></div></div><div class="cl-prog-label"><span id="clProgLabel">0 / 0 완료</span><span id="clProgBudget" style="color:var(--green)"></span></div></div><div class="cl-input-panel"><div class="cl-input-row"><input class="cl-input" id="clInput" placeholder="예: 동태, 녹두빈대떡, 꽃게..." onkeydown="clEnter(event)"><button class="cl-add-btn" onclick="addClItem()">추가</button></div><div class="cl-input-detail"><input class="cl-input-sm" id="clQty" placeholder="수량 (예: 2마리)"><input class="cl-input-sm" id="clPrice" placeholder="예산 (예: 12,000)" type="text" inputmode="numeric" oninput="fmtInputNum(this)"><select class="cl-input-sm" id="clMktSel"><option value="">시장 선택</option><option value="광장시장">광장시장</option><option value="통인시장">통인시장</option><option value="노량진수산시장">노량진</option><option value="망원시장">망원시장</option><option value="남대문시장">남대문</option></select></div><div class="cl-cat-chips" id="clCatChips"></div></div><div class="cl-body" id="clBody"></div></div>
 </div><div class="fwoverlay" id="fwoverlay" onclick="closeFWOut(event)"><div class="fwmodal"><div class="fw-hdr"><span style="font-size:18px">🔔</span><div class="fw-hdr-title">시장 팔로우</div><button class="fw-close" onclick="closeFW()">✕</button></div><div class="fw-alert-row"><div class="fw-alert-txt">팔로우한 시장에 새 후기가 올라오면<br><strong>알림</strong>을 받아요.</div><button class="fw-alert-toggle" id="fwAlertToggle" onclick="toggleFwAlert()"></button></div><div class="fw-body" id="fwBody"></div></div>
-</div><div class="bdoverlay" id="bdoverlay" onclick="closeBDOut(event)"><div class="bdmodal"><div class="bd-hdr"><span style="font-size:18px">🏅</span><div class="bd-hdr-title">뱃지 & 레벨</div><button class="bd-close" onclick="closeBD()">✕</button></div><div class="bd-summary" id="bdSummary"></div><div class="bd-body" id="bdBody"></div><div id="bdContent" style="overflow-y:auto;flex:1;"></div></div>
+</div><div class="bdoverlay" id="bdoverlay" onclick="closeBDOut(event)"><div class="bdmodal"><div class="bd-hdr"><span style="font-size:18px">🏅</span><div class="bd-hdr-title">배지 & 레벨</div><button class="bd-close" onclick="closeBD()">✕</button></div><div id="bdContent" style="overflow-y:auto;flex:1;"></div></div>
 </div><div class="login-overlay" id="loginOverlay"><div class="login-modal">
 <div class="login-flagwrap">
 <svg class="login-flag" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
@@ -681,6 +681,18 @@ function completeOnboard(skip){
 // 상인(점주) 여부 — 마감세일·상점홍보 작성 권한
 function isMerchant(){
  try{ return !!(P && (P.isMerchant || P.onboardType==='merchant')); }catch(e){ return false; }
+}
+// 정복 레벨 칭호 — 방문한 시장 수 기준
+function conquestTitle(visitedCount){
+ const n = visitedCount||0;
+ let t;
+ if(n>=21)      t={emoji:'👑', name:'전설의 정복왕',  next:null,  cur:n};
+ else if(n>=11) t={emoji:'⚔️', name:'베테랑 정복단', next:21, cur:n};
+ else if(n>=6)  t={emoji:'🗺️', name:'시장 정복자',   next:11, cur:n};
+ else if(n>=3)  t={emoji:'🏮', name:'골목 탐험가',   next:6,  cur:n};
+ else if(n>=1)  t={emoji:'🚶', name:'시장 나들이꾼', next:3,  cur:n};
+ else           t={emoji:'🐣', name:'새내기 탐험가', next:1,  cur:n};
+ return t;
 }
 const ALL_MKTS = [
  {name:'광장시장', region:'서울',icon:'🥟',lat:37.5699,lng:126.9988,addr:'서울 종로구 종로 266'},
@@ -6834,7 +6846,7 @@ function initProfilePage(){
  const nextStreakDay = streak + 1;
  const nextCheckin = Math.round(PT_RULES.checkin.unit * ptStreakMult(nextStreakDay));
  const withdrawable = (function(){ try{ return PointEngine.withdrawable(); }catch(e){ return 0; } })();
- el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10"><span style="font-size:17px;font-weight:800">내 페이지</span><button onclick="showBadges()" style="background:none;border:none;font-size:20px;cursor:pointer">🏅</button></div><div style="padding:20px 18px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border)"><div onclick="cvAvatarPick()" id="cvProfileAvatar" class="avframe '+( (function(){ try{ return badgeFrameClass(badgeCompletions()); }catch(e){ return ''; } })() )+'" style="width:68px;height:68px;border-radius:50%;background:var(--goldbg);display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;border:2px solid var(--goldbdr);flex-shrink:0">'+( P.avatar||'😊')+( (function(){ try{ if(badgeCompletions()>0){ return '<span class="avframe-badge">'+badgeCompletions()+'</span>'; } }catch(e){} return ''; })() )+'</div><div style="flex:1"><div id=\"pmNameDisplay\" style="font-size:18px;font-weight:800">'+(P.name||'시장 탐험가')+'</div><input id=\"pmNameInput\" style=\"display:none;font-size:17px;font-weight:800;border:1px solid #ddd;border-radius:8px;padding:5px 9px;width:88%;font-family:inherit\" /><div style="font-size:12px;color:var(--text3);margin-top:3px">'+(P.bio||'전통시장을 사랑합니다 🏮')+'</div></div><button id="pmEditBtn" onclick="toggleEdit()" style="padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">수정</button></div><div id="avPicker" style="display:none;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--border)"></div><div class="pp-hero"><div class="pp-hero-label">⭐ 내 포인트</div><div class="pp-hero-pt" onclick="openMapTab()">'+point.toLocaleString()+'<span>P</span></div><div class="pp-hero-chips"><span class="pp-chip">🏅 배지 <b>'+unlockedCnt+'</b>개</span>'+'<span class="pp-chip">🏆 <b>'+badgeCompletions()+'회 완성</b></span>'+'<span class="pp-chip">🔥 <b>'+streak+'</b>일 연속</span></div></div>'+(nextBadge?'<div class="pp-next" onclick="openMapTab()"><div class="pp-next-emoji">'+nextBadge.emoji+'</div><div class="pp-next-info"><div class="pp-next-tag">🎯 곧 달성!</div><div class="pp-next-name">'+nextBadge.name+'</div><div class="pp-next-bar"><div class="pp-next-bar-fill" style="width:'+nextBadge.pct+'%"></div></div></div><div class="pp-next-right"><div class="pp-next-pct">'+nextBadge.pct+'%</div><div class="pp-next-rwd">+'+nextBadge.point+'P</div></div></div>':'')+'<div class="mc-mount">'+mcRenderCard()+'</div><div style="display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);border-top:1px solid var(--border);margin-top:8px"><div style="padding:14px 0;text-align:center;border-right:1px solid var(--border)"><div style="font-size:20px;font-weight:800;color:var(--red)">'+myPosts.length+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">후기</div></div><div style="padding:14px 0;text-align:center;border-right:1px solid var(--border)"><div style="font-size:20px;font-weight:800">'+visitedMkts.length+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">시장</div></div><div style="padding:14px 0;text-align:center;border-right:1px solid var(--border)"><div style="font-size:20px;font-weight:800;color:#c2185b">'+myPosts.reduce((s,p)=>s+(p.likes||0),0)+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">❤️받은좋아요</div></div><div style="padding:14px 0;text-align:center"><div style="font-size:20px;font-weight:800;color:#b71c1c">'+streak+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">🔥연속</div></div></div><div style="display:flex;border-bottom:1px solid var(--border)"><button class="pm-tab on" id="pmTabPosts" onclick="switchPTab(this,\'posts\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border-bottom:2px solid var(--red);color:var(--text)">게시물</button><button class="pm-tab" id="pmTabLiked" onclick="switchPTab(this,\'liked\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text3);border-bottom:2px solid transparent">좋아요</button><button class="pm-tab" id="pmTabVisited" onclick="switchPTab(this,\'visited\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text3);border-bottom:2px solid transparent">방문시장</button><button class="pm-tab" id="pmTabFav" onclick="switchPTab(this,\'follow\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text3);border-bottom:2px solid transparent">즐겨찾기</button></div><div id="pmContent" style="padding:4px 0 90px"></div>';
+ el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10"><span style="font-size:17px;font-weight:800">내 페이지</span><button onclick="showBadges()" style="background:none;border:none;font-size:20px;cursor:pointer">🏅</button></div><div style="padding:20px 18px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border)"><div onclick="cvAvatarPick()" id="cvProfileAvatar" class="avframe '+( (function(){ try{ return badgeFrameClass(badgeCompletions()); }catch(e){ return ''; } })() )+'" style="width:68px;height:68px;border-radius:50%;background:var(--goldbg);display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;border:2px solid var(--goldbdr);flex-shrink:0">'+( P.avatar||'😊')+( (function(){ try{ if(badgeCompletions()>0){ return '<span class="avframe-badge">'+badgeCompletions()+'</span>'; } }catch(e){} return ''; })() )+'</div><div style="flex:1"><div id=\"pmNameDisplay\" style="font-size:18px;font-weight:800">'+(P.name||'시장 탐험가')+'</div><input id=\"pmNameInput\" style=\"display:none;font-size:17px;font-weight:800;border:1px solid #ddd;border-radius:8px;padding:5px 9px;width:88%;font-family:inherit\" /><div style="font-size:12px;margin-top:4px">'+( (function(){ var t=conquestTitle(visitedMkts.length); var prog = t.next? ' · 다음 칭호까지 '+(t.next-t.cur)+'곳' : ' · 최고 등급 달성!'; return '<span style="color:#b8860b;font-weight:800">'+t.emoji+' '+t.name+'</span><span style="color:var(--text3)"> · '+visitedMkts.length+'곳 정복'+prog+'</span>'; })() )+'</div></div><button id="pmEditBtn" onclick="toggleEdit()" style="padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">수정</button></div><div id="avPicker" style="display:none;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--border)"></div><div class="pp-hero"><div class="pp-hero-label">⭐ 내 포인트</div><div class="pp-hero-pt" onclick="openMapTab()">'+point.toLocaleString()+'<span>P</span></div><div class="pp-hero-chips"><span class="pp-chip">🏅 배지 <b>'+unlockedCnt+'</b>개</span>'+'<span class="pp-chip">🏆 <b>'+badgeCompletions()+'회 완성</b></span>'+'<span class="pp-chip">🔥 <b>'+streak+'</b>일 연속</span></div></div>'+(nextBadge?'<div class="pp-next" onclick="openMapTab()"><div class="pp-next-emoji">'+nextBadge.emoji+'</div><div class="pp-next-info"><div class="pp-next-tag">🎯 곧 달성!</div><div class="pp-next-name">'+nextBadge.name+'</div><div class="pp-next-bar"><div class="pp-next-bar-fill" style="width:'+nextBadge.pct+'%"></div></div></div><div class="pp-next-right"><div class="pp-next-pct">'+nextBadge.pct+'%</div><div class="pp-next-rwd">+'+nextBadge.point+'P</div></div></div>':'')+'<div style="display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);border-top:1px solid var(--border);margin-top:8px"><div style="padding:14px 0;text-align:center;border-right:1px solid var(--border)"><div style="font-size:20px;font-weight:800;color:var(--red)">'+myPosts.length+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">후기</div></div><div style="padding:14px 0;text-align:center;border-right:1px solid var(--border)"><div style="font-size:20px;font-weight:800">'+visitedMkts.length+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">시장</div></div><div style="padding:14px 0;text-align:center;border-right:1px solid var(--border)"><div style="font-size:20px;font-weight:800;color:#c2185b">'+myPosts.reduce((s,p)=>s+(p.likes||0),0)+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">❤️받은좋아요</div></div><div style="padding:14px 0;text-align:center"><div style="font-size:20px;font-weight:800;color:#b71c1c">'+streak+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px">🔥연속</div></div></div><div style="display:flex;border-bottom:1px solid var(--border)"><button class="pm-tab on" id="pmTabPosts" onclick="switchPTab(this,\'posts\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border-bottom:2px solid var(--red);color:var(--text)">게시물</button><button class="pm-tab" id="pmTabLiked" onclick="switchPTab(this,\'liked\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text3);border-bottom:2px solid transparent">좋아요</button><button class="pm-tab" id="pmTabVisited" onclick="switchPTab(this,\'visited\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text3);border-bottom:2px solid transparent">방문시장</button><button class="pm-tab" id="pmTabFav" onclick="switchPTab(this,\'follow\')" style="flex:1;padding:11px 0;background:none;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--text3);border-bottom:2px solid transparent">즐겨찾기</button></div><div id="pmContent" style="padding:4px 0 90px"></div>';
  setTimeout(function(){renderPTab('posts');},30);
  setTimeout(function(){ if(typeof cvApplyAvatarPhoto==='function') cvApplyAvatarPhoto(); },25);
 }
@@ -6858,9 +6870,13 @@ function renderBadgePage(){
  window._bdBadges = badges;
  const unlocked = badges.filter(b=>b.unlocked).length;
  const streak = parseInt(localStorage.getItem('jtt4_streak')||'0');
- const rank = getExplorerRank();
+ const myPosts = S.posts.filter(p=>p.author===P.name||p.author==='나');
+ const visitedMkts = [...new Set(myPosts.map(p=>p.market))];
+ const rank = getExplorerRank(visitedMkts.length);
+ const nextRank = getNextRank(visitedMkts.length);
  const totalPoint = parseInt(localStorage.getItem('jtt4_point')||'0');
  const maxPoint = badges.reduce((s,b)=>s+b.point,0);
+ const badgePct = badges.length ? Math.round(unlocked/badges.length*100) : 0;
 
  const CAT = {
   '탐험': {icon:'🗺️', color:'#1a6b3c', bg:'#e8f5ed', border:'#7bc99a'},
@@ -6906,41 +6922,35 @@ function renderBadgePage(){
  }).join('');
 
  el.innerHTML = `
-  <div style="padding:14px 16px 12px;border-bottom:1px solid var(--border)">
-   <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-    <div style="font-size:32px">${rank.icon}</div>
-    <div style="flex:1">
-     <div style="font-size:14px;font-weight:800">${rank.name}</div>
-     <div style="font-size:10px;color:var(--text3);margin-top:1px">
-      배지 ${unlocked}/${badges.length}
-      ${streak>=1?' · 🔥 '+streak+'일 연속':''}</div>
-     <div style="margin-top:5px;height:4px;background:var(--bg2);border-radius:2px">
-      <div style="height:100%;background:var(--red);border-radius:2px;
-       width:${Math.round(unlocked/badges.length*100)}%"></div>
-     </div>
+  <div style="padding:18px 16px 14px;border-bottom:1px solid var(--border);background:linear-gradient(160deg,#1f1812,#33271c)">
+   <div style="display:flex;align-items:center;gap:13px">
+    <div style="width:58px;height:58px;border-radius:16px;background:rgba(240,176,48,.15);border:1.5px solid rgba(240,176,48,.4);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0">${rank.emoji||'🏮'}</div>
+    <div style="flex:1;min-width:0">
+     <div style="font-size:16px;font-weight:800;color:#fff">${rank.title||'시장정복단 단원'}</div>
+     <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:3px">🗺️ ${visitedMkts.length}곳 정복 · 🏅 배지 ${unlocked}/${badges.length}${streak>=1?' · 🔥 '+streak+'일':''}</div>
+     ${nextRank?`<div style="font-size:10px;color:#f0b030;margin-top:4px">다음 등급 「${nextRank.title}」까지 ${nextRank.min-visitedMkts.length}곳</div>`:`<div style="font-size:10px;color:#f0b030;margin-top:4px">최고 등급 달성! 🎉</div>`}
     </div>
    </div>
-   <div style="background:linear-gradient(135deg,#fffbeb,#fff3c0);
-    border:1.5px solid #e6c84a;border-radius:14px;padding:14px 16px;
-    display:flex;align-items:center;gap:12px">
-    <div style="text-align:center">
-     <div style="font-size:28px;font-weight:900;color:#b8860b;line-height:1">
-      ${totalPoint.toLocaleString()}</div>
-     <div style="font-size:10px;font-weight:700;color:#8b6914;margin-top:2px">포인트</div>
+   <div style="margin-top:12px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden">
+    <div style="height:100%;background:linear-gradient(90deg,#f0b030,#e87020);border-radius:3px;width:${badgePct}%"></div>
+   </div>
+  </div>
+  <div style="padding:14px 16px 0">
+   <div style="background:linear-gradient(135deg,#fffbeb,#fff3c0);border:1.5px solid #e6c84a;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px">
+    <div style="text-align:center;flex-shrink:0">
+     <div style="font-size:30px;font-weight:900;color:#b8860b;line-height:1">${totalPoint.toLocaleString()}</div>
+     <div style="font-size:10px;font-weight:700;color:#8b6914;margin-top:2px">내 포인트</div>
     </div>
-    <div style="flex:1;border-left:1px solid #e6c84a;padding-left:12px">
-     <div style="font-size:11px;font-weight:700;color:#8b6914;margin-bottom:4px">
-      내 시장 포인트</div>
-     <div style="height:6px;background:#fde68a;border-radius:3px;margin-bottom:4px">
-      <div style="height:100%;background:#d97706;border-radius:3px;
-       width:${Math.min(100,Math.round(totalPoint/maxPoint*100))}%"></div>
+    <div style="flex:1;border-left:1px solid #e6c84a;padding-left:14px;min-width:0">
+     <div style="font-size:11px;font-weight:700;color:#8b6914;margin-bottom:5px">배지 적립 현황</div>
+     <div style="height:6px;background:#fde68a;border-radius:3px;margin-bottom:5px">
+      <div style="height:100%;background:#d97706;border-radius:3px;width:${maxPoint?Math.min(100,Math.round(totalPoint/maxPoint*100)):0}%"></div>
      </div>
-     <div style="font-size:9px;color:#8b6914">
-      최대 ${maxPoint.toLocaleString()}P · 배지 달성 시 자동 적립</div>
+     <div style="font-size:9px;color:#8b6914">전체 배지 ${maxPoint.toLocaleString()}P 중 ${totalPoint.toLocaleString()}P 적립</div>
     </div>
    </div>
   </div>
-  <div style="padding:12px 16px">${sections}</div>`;
+  <div style="padding:14px 16px 24px">${sections}</div>`;
 
  el.onclick = (e)=>{
   const item = e.target.closest('[data-bdidx]');
