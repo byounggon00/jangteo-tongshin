@@ -569,6 +569,7 @@
 
  <!-- 마감세일 페이지 -->
  <div class="app-page" id="page-sale">
+  <div id="saleHeader" style="position:relative;z-index:5;background:#fff"></div>
   <div class="grid" id="saleGrid"></div>
  </div>
 
@@ -5971,6 +5972,21 @@ function setUType(type){
  if(starField) starField.style.display=type==='review'?'flex':'none';
  // '선택 입력 더보기'(가게 이름)는 방문 후기에서만 (상점 홍보엔 가게정보 별도, 세일엔 불필요)
  if(moreWrap) moreWrap.style.display=type==='review'?'block':'none';
+ // 캡션 라벨·placeholder를 타입에 맞게
+ const capLabel=document.getElementById('uCapLabel');
+ const capInput=document.getElementById('uCap');
+ if(capLabel&&capInput){
+  if(type==='sale'){
+   capLabel.textContent='공동구매 설명';
+   capInput.placeholder='어떤 상품인가요? 산지·수량·픽업 안내 등을 적어주세요 🤝\n예) 햇사과 5kg, 농장 직송. ○○시장 △△상회에서 픽업하세요.';
+  } else if(type==='editor'){
+   capLabel.textContent='가게 소개';
+   capInput.placeholder='우리 가게를 소개해주세요. 대표 메뉴·자랑거리 등 🏪';
+  } else {
+   capLabel.textContent='한마디';
+   capInput.placeholder='어떤 시장, 어떤 맛이었나요? 솔직하게 남겨주세요 🏮';
+  }
+ }
 }
 function toggleUMore(){
  const body=document.getElementById('uMoreBody');
@@ -6442,16 +6458,24 @@ function initMapPage(){
 
 function initSalePage(){
  const el = document.getElementById('saleGrid');
+ const hd = document.getElementById('saleHeader');
  if(!el) return;
  const sales = S.posts.filter(p=>p.type==='sale' && isSaleActive(p));
+ const header = `<div style="padding:16px 16px 12px;background:#fff;border-bottom:1px solid var(--border)">
+   <div style="display:flex;align-items:center;gap:8px">
+    <span style="font-size:22px">🤝</span>
+    <div><div style="font-size:17px;font-weight:800;color:var(--text)">공동구매</div>
+     <div style="font-size:12px;color:var(--text3);margin-top:1px">이웃과 함께 사면 더 싸게! 현장 픽업으로 간편하게</div></div>
+   </div>
+  </div>`;
+ if(hd) hd.innerHTML = header;
  if(!sales.length){
-  el.innerHTML = '<div style="padding:60px 20px;text-align:center;color:var(--text3)"><div style="font-size:40px;margin-bottom:12px">⚡</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">진행 중인 마감세일이 없어요</div><div style="font-size:13px">시장 상인분들이 마감세일을 올리면 여기에 표시돼요</div></div>';
+  el.innerHTML = '<div style="padding:50px 20px;text-align:center;color:var(--text3)"><div style="font-size:40px;margin-bottom:12px">🤝</div><div style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text2)">진행 중인 공동구매가 없어요</div><div style="font-size:13px;line-height:1.6">시장 상인이 공동구매를 열면<br>여기에 모아서 보여드려요</div></div>';
   return;
-   const pg2 = document.getElementById('page-sale');
-  if(pg2){ pg2.style.overflow='hidden'; void pg2.offsetHeight; pg2.style.overflow=''; pg2.style.overflowY='auto'; }
-}
+ }
  try {
-  el.innerHTML = sales.map(p=>renderFeedCard(p)).join('');
+  const sorted = sales.slice().sort((a,b)=>(a.saleEndMs||0)-(b.saleEndMs||0));
+  el.innerHTML = sorted.map(p=>renderFeedCard(p)).join('');
  } catch(e) {
   console.error('initSalePage error:', e);
  }
