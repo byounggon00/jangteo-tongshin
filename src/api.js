@@ -268,9 +268,10 @@ export async function handleApi({ request, env, params, ctx }) {
 
   // 전문가(세무사·변호사·공인중개사 등) 등록: 신청 → 운영자가 공식 명부에서 확인 → 승인된 사람만 '인증 전문가' 배지
   // 등록번호는 운영자만 봐요 (공개 목록에는 이름·자격·소속·소개만)
-  if (route === "pro" || route === "pro/me" || route === "pro/apply" || route === "admin/pro") {
+  if (route === "pro" || route === "pro/me" || route === "pro/apply" || route === "admin/pro" || route === "admin/pro/proxy" || route === "pro/link") {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS pro (uid TEXT PRIMARY KEY, st TEXT, name TEXT, cred TEXT, no TEXT, org TEXT, intro TEXT, at INTEGER)").run();
     try { await env.DB.prepare("ALTER TABLE pro ADD COLUMN ct TEXT").run(); } catch {}
+    try { await env.DB.prepare("ALTER TABLE pro ADD COLUMN lk TEXT").run(); } catch {}
     const CREDS = ["세무사", "변호사", "법무사", "공인중개사", "감정평가사", "공인회계사", "대출상담사", "건축사"];
     const clip = (v, n) => String(v || "").replace(/[<>]/g, "").trim().slice(0, n);
     if (route === "pro" && method === "GET") {
@@ -299,10 +300,36 @@ export async function handleApi({ request, env, params, ctx }) {
       if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
       return json({ ok: true, was: old ? old.st : null });
     }
+    // 대리 전문가 계정: 운영자가 전문가에게 받은 글을 대신 올리는 계정 · 나중에 본인이 링크로 카카오 계정과 연결
+    if (route === "admin/pro/proxy" && method === "POST") {
+      if (!(await isAdmin(env, request))) return json({ error: "admin only" }, 403);
+      let b; try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
+      const PXC = [...CREDS, "임장 전문가"], name = clip(b.name, 20), cred = PXC.includes(b.cred) ? b.cred : "", org = clip(b.org, 40), intro = clip(b.intro, 80);
+      if (name.length < 2 || !cred) return json({ error: "fields" }, 400);
+      const uid = "px" + Math.random().toString(36).slice(2, 10), lk = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8);
+      await env.DB.prepare("INSERT INTO pro (uid, st, name, cred, no, org, intro, ct, lk, at) VALUES (?, 'ok', ?, ?, '운영자 확인', ?, ?, '', ?, ?)").bind(uid, name, cred, org, intro, lk, Date.now()).run();
+      return json({ ok: true, uid, lk });
+    }
+    // 본인 연결: 카카오로 로그인한 전문가가 연결 링크를 열면 대리 계정의 프로필·글이 본인 계정으로 옮겨가요
+    if (route === "pro/link" && method === "POST") {
+      const s = await session(env, request);
+      if (!s || s.provider === "guest") return json({ error: "login" }, 401);
+      let b; try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
+      const code = String(b.code || "").replace(/[^a-z0-9]/g, "").slice(0, 20);
+      if (code.length < 8) return json({ error: "code" }, 400);
+      const px = await env.DB.prepare("SELECT uid FROM pro WHERE lk = ? AND uid LIKE 'px%'").bind(code).first();
+      if (!px) return json({ error: "used" }, 404);
+      const mine = await env.DB.prepare("SELECT st FROM pro WHERE uid = ?").bind(s.uid).first();
+      if (mine && mine.st === "ok") return json({ error: "already" }, 409);
+      if (mine) await env.DB.prepare("DELETE FROM pro WHERE uid = ?").bind(s.uid).run();
+      await env.DB.prepare("UPDATE pro SET uid = ?, lk = NULL WHERE uid = ?").bind(s.uid, px.uid).run();
+      try { await env.DB.prepare("UPDATE col SET uid = ? WHERE uid = ?").bind(s.uid, px.uid).run(); } catch {}
+      return json({ ok: true });
+    }
     if (route === "admin/pro") {
       if (!(await isAdmin(env, request))) return json({ error: "admin only" }, 403);
       if (method === "GET") {
-        const { results } = await env.DB.prepare("SELECT uid, st, name, cred, no, org, intro, ct, at FROM pro ORDER BY CASE st WHEN 'wait' THEN 0 WHEN 'ok' THEN 1 ELSE 2 END, at DESC LIMIT 500").all();
+        const { results } = await env.DB.prepare("SELECT uid, st, name, cred, no, org, intro, ct, lk, at FROM pro ORDER BY CASE st WHEN 'wait' THEN 0 WHEN 'ok' THEN 1 ELSE 2 END, at DESC LIMIT 500").all();
         return json({ L: results || [] }, 200, { "cache-control": "no-store" });
       }
       if (method === "POST") {
@@ -413,6 +440,24 @@ export async function handleApi({ request, env, params, ctx }) {
       // 운영자 글(uid='admin')은 무료라 본문(t)까지 내려가요. 전문가 칼럼은 미리보기만.
       const { results } = await env.DB.prepare("SELECT c.id, c.uid, c.cat, c.cid, c.ti, CASE WHEN c.uid = 'admin' THEN c.t ELSE NULL END AS t, substr(c.t, 1, 90) AS pv, length(c.t) AS n, c.p, c.at FROM col c LEFT JOIN pro p ON p.uid = c.uid WHERE c.uid = 'admin' OR p.st = 'ok' ORDER BY c.at DESC LIMIT 300").all();
       return json({ L: results || [] }, 200, { "cache-control": "no-store" });
+    }
+    // 대리 전문가 계정으로 올리기 (운영자만 · 아직 본인 연결 전인 계정만)
+    if (url.searchParams.get("by") === "proxy") {
+      if (!(await isAdmin(env, request))) return json({ error: "admin only" }, 403);
+      if (method !== "POST") return json({ error: "method" }, 405);
+      let b; try { b = await request.json(); } catch { return json({ error: "bad json" }, 400); }
+      const as = String(b.as || "");
+      if (!/^px[a-z0-9]{4,12}$/.test(as)) return json({ error: "as" }, 400);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS pro (uid TEXT PRIMARY KEY, st TEXT, name TEXT, cred TEXT, no TEXT, org TEXT, intro TEXT, at INTEGER)").run();
+      const ok = await env.DB.prepare("SELECT uid FROM pro WHERE uid = ? AND st = 'ok'").bind(as).first();
+      if (!ok) return json({ error: "not pro" }, 403);
+      const CATS = ["tax", "law", "loan", "market", "sub", "rebuild"];
+      const ti = String(b.ti || "").trim().slice(0, 40), t = String(b.t || "").trim().slice(0, 4000), cat = CATS.includes(b.cat) ? b.cat : "", p = [20, 30, 50].includes(+b.p) ? +b.p : 30;
+      const cid = /^[A-Za-z0-9]{4,20}$/.test(b.cid || "") ? b.cid : "";
+      if (ti.length < 5 || t.length < 300 || !cat) return json({ error: "fields" }, 400);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      await env.DB.prepare("INSERT INTO col (id, uid, cat, cid, ti, t, p, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(id, as, cat, cid, ti, t, p, Date.now()).run();
+      return json({ ok: true, id });
     }
     // 운영자 글: 임장 페이지 '임장 전에 읽어볼 글' (무료, 운영자 표시)
     if (url.searchParams.get("by") === "admin") {
@@ -879,7 +924,25 @@ export async function handleApi({ request, env, params, ctx }) {
       }
       // 우리 단지 응원(ch:)은 주민만
       if (k.startsWith("ch:") && !res) return json({ error: "res" }, 403);
+      const wasT = k.startsWith("mr:") ? await env.DB.prepare("SELECT 1 AS x FROM tap WHERE k = ? AND vid = ?").bind(k, vid).first() : null;
       await env.DB.prepare("INSERT INTO tap (k, vid, a, at, ip, r) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(k, vid) DO UPDATE SET a = excluded.a, at = excluded.at, r = excluded.r").bind(k, vid, a, Date.now(), ip, res).run();
+      // 내 한마디에 공감이 달리면 쓴 사람에게 알림 (한마디 하나당 3시간에 한 번까지 · 실제로 그 한마디를 쓴 사람만)
+      if (k.startsWith("mr:") && !wasT) {
+        const job = (async () => {
+          const i = k.lastIndexOf(":"), dk = k.slice(3, i), au = k.slice(i + 1), [da, db, dt] = dk.split("|");
+          if (!au || !da || !db) return;
+          const u = await session(env, request); if (u && u.uid === au) return;
+          const row = await env.DB.prepare("SELECT data FROM ratings WHERE uid = ?").bind(au).first(); let d = {}; try { d = row ? JSON.parse(row.data) : {}; } catch {}
+          const v = d.duel && d.duel[dk]; if (!v || !v.m) return;
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS push_log (k TEXT PRIMARY KEY, at INTEGER)").run();
+          const ins = await env.DB.prepare("INSERT OR IGNORE INTO push_log (k, at) VALUES (?, ?)").bind(`mr|${dk}|${au}|${Math.floor(Date.now() / 108e5)}`, Date.now()).run();
+          if (!ins.meta || !ins.meta.changes) return;
+          const r2 = await env.DB.prepare("SELECT COUNT(*) AS n FROM tap WHERE k = ? AND a IS NOT NULL").bind(k).first(), cnt = r2 ? r2.n : 1;
+          const memo = String(v.m).slice(0, 24);
+          await sendTo(env, au, { t: `내 한마디에 공감 ${cnt}개`, b: `"${memo}${String(v.m).length > 24 ? "…" : ""}" · 다른 사람들 반응 보러 가기`, u: "/#duel-" + da + "-" + db + (dt ? "-" + dt : "") }, new URL(request.url).origin);
+        })().catch(() => {});
+        if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+      }
       return json((await tally([k], vid))[k]);
     }
   }
