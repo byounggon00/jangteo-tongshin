@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>실거래 자동 수집 · 대장 아파트 운영</title>
+<style>
+  body{margin:0;background:#f3f5f9;color:#101a30;font:15px/1.5 "Noto Sans KR",system-ui,sans-serif}
+  .w{max-width:560px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:22px;margin:0}
+  .s{color:#56607a;font-size:13px;margin-top:4px}
+  .box{margin-top:14px;padding:16px;border-radius:16px;background:#fff;border:1px solid #dfe4ec}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;border-top:1px solid #eef1f5}
+  .row:first-child{border-top:0}
+  .num{font-variant-numeric:tabular-nums;font-weight:800}
+  input{width:100%;box-sizing:border-box;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid #dfe4ec;font:inherit}
+  button{width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:1px solid #101a30;background:#fff;color:#101a30;font:inherit;font-weight:800;cursor:pointer}
+  button.or{background:#d9a520;border-color:#d9a520}
+  .bar{height:8px;border-radius:4px;background:#e6e9ef;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:#d9a520}
+  .err{color:#c0392b;font-size:12.5px;word-break:break-all}
+  .xs{font-size:12.5px;color:#56607a}
+  .u{padding:12px 0;border-top:1px solid #eef1f5}
+  .u:first-of-type{border-top:0}
+  .cands{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .c{width:auto;min-height:36px;margin:0;padding:0 12px;border-radius:999px;border:1px solid #dfe4ec;background:#fff;font-size:13px;font-weight:700}
+  .c.best{border-color:#d9a520;background:#fff7e0}
+  .c.no{color:#56607a}
+  .srch{min-height:38px;margin-top:8px;font-size:14px}
+  .lk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef1f5;font-size:13.5px}
+  .lk button{width:auto;min-height:32px;margin:0;padding:0 10px;font-size:12.5px;border-color:#dfe4ec}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>실거래 자동 수집</h1>
+  <div class="s">국토교통부 실거래가를 밤마다(23시~새벽 6시) 5분에 한 번씩 조금씩 받아요. 처음 12개월치를 다 받는 데 3~4일 걸려요.</div>
+  <div class="box" id="keybox">
+    <div class="xs">운영자 키 (이 기기에만 저장돼요)</div>
+    <input id="key" type="password" autocomplete="off" placeholder="ADMIN_KEY">
+    <button id="load">상태 보기</button>
+  </div>
+  <div class="box" id="st" hidden>
+    <div class="row"><span>국토부 키(MOLIT_KEY)</span><span class="num" id="mk">–</span></div>
+    <div class="row"><span>받은 작업 (구 × 월)</span><span class="num" id="dn">–</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="row" style="margin-top:6px"><span>저장된 거래</span><span class="num" id="tn">–</span></div>
+    <div class="row"><span>가장 최근 거래일</span><span class="num" id="lt">–</span></div>
+    <div class="row"><span>마지막 수집</span><span class="num" id="la">–</span></div>
+    <button class="or" id="run">지금 한 번 돌리기</button>
+    <button id="fast">빠르게 채우기 (페이지 켜 둔 동안 계속)</button>
+    <button id="ping">연결 진단</button>
+    <div class="xs" id="msg" style="margin-top:8px"></div>
+  </div>
+  <div class="box" id="eb" hidden><b>오류</b><div id="errs"></div></div>
+  <div class="box" id="ub" hidden><b>단지를 못 찾은 거래</b> <span class="xs" id="ut"></span>
+    <div class="xs" style="margin-top:4px">국토부 이름이 앱 단지명과 달라서 시세에 못 들어간 거래예요. 맞는 단지를 누르면 이어지고, 그 구의 12개월을 다시 받아 채워요(1시간쯤). 앱에 없는 소규모 단지면 '목록에 없음'.</div>
+    <div class="xs" style="margin-top:6px">비슷한 이름의 앱 단지가 있는 것부터 보여줘요. 후보가 없는 건 대부분 앱에 없는 소규모·도시형 단지예요.</div>
+    <button id="bulk" hidden style="margin-top:10px"></button>
+    <div id="un"></div></div>
+  <div class="box" id="kb">
+    <b>단지 기본정보 (K-apt)</b>
+    <div class="xs" style="margin-top:4px">세대수·사용승인일·동수·주차대수를 공식 값으로 받아 앱에 반영해요. 공공데이터포털에서 '국토교통부_공동주택 기본 정보제공 서비스' 활용신청이 돼 있어야 해요.</div>
+    <div class="row" style="margin-top:8px"><span>받은 단지</span><span class="num" id="kd">–</span></div>
+    <div class="bar"><i id="kbar"></i></div>
+    <div class="row" style="margin-top:6px"><span>실패</span><span class="num" id="ke">–</span></div>
+    <div class="row"><span>앱 값과 크게 다른 단지</span><span class="num" id="kf">–</span></div>
+    <button class="or" id="kfast">빠르게 채우기</button>
+    <button id="kping">연결 진단</button>
+    <div class="xs" id="kmsg" style="margin-top:8px"></div>
+    <div id="kerr"></div>
+    <div id="kdiff"></div>
+  </div>
+  <div class="box" id="pb">
+    <b>분양·청약 (청약홈)</b>
+    <div class="xs" style="margin-top:4px">서울 분양 공고·주택형별 분양가·경쟁률·당첨 가점을 받아요. 공공데이터포털에서 '한국부동산원_청약홈 분양정보 조회 서비스'와 '청약홈 청약접수 경쟁률 및 특별공급 신청현황 조회 서비스' 두 개를 활용신청해 주세요. 키는 지금 키 그대로 써요. 하루 두 번 자동으로 받아요.</div>
+    <div class="row" style="margin-top:8px"><span>공고</span><span class="num" id="pd">–</span></div>
+    <div class="row"><span>주택형 · 좌표 · 경쟁률 · 가점</span><span class="num" id="pf">–</span></div>
+    <div class="row"><span>마지막 수집</span><span class="num" id="pl">–</span></div>
+    <button class="or" id="prun">지금 받기</button>
+    <button id="pping">연결 진단</button>
+    <div class="xs" id="pmsg" style="margin-top:8px;word-break:break-all"></div>
+  </div>
+  <div class="box" id="lb" hidden><b>최근 처리한 것</b><div id="lks"></div></div>
+</div>
+<script src="/data/core.js"></script>
+<script>
+const $=id=>document.getElementById(id),K="dj2-admin";$("key").value=localStorage.getItem(K)||"";
+const t=v=>v?new Date(v).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"–";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+async function call(m){const r=await fetch("/api/admin/sync"+(m==="POST"?"?n=1":m==="POST3"?"?n=3":""),{method:m==="POST3"?"POST":m,headers:{"x-admin-key":$("key").value.trim()}});if(r.status===403)throw new Error("운영자 키가 맞지 않아요");return r.json()}
+async function load(){localStorage.setItem(K,$("key").value.trim());try{const d=await call("GET");$("st").hidden=false;
+  $("mk").textContent=d.key?"설정됨":"없음 — Cloudflare에 Secret으로 넣어 주세요";$("mk").style.color=d.key?"#4d8a70":"#c0392b";
+  $("dn").textContent=d.done+" / "+d.jobs;$("bar").style.width=(d.jobs?d.done/d.jobs*100:0)+"%";$("tn").textContent=(d.trades||0).toLocaleString()+"건";
+  $("lt").textContent=d.latest?"20"+d.latest.slice(0,2)+"."+d.latest.slice(2,4)+"."+d.latest.slice(4):"–";$("la").textContent=t(d.last);
+  $("eb").hidden=!d.errors.length;$("errs").innerHTML=d.errors.map(e=>`<div class="row"><span>${esc(e.key)}</span><span class="err">${esc(e.err)}</span></div>`).join("");
+  UN=d.unmatched||[];$("ub").hidden=!UN.length;$("ut").textContent=d.unTotal?`· ${d.unTotal.trades.toLocaleString()}건 / 이름 ${d.unTotal.names}개`:"";drawUn();
+  const L=d.links||[];$("lb").hidden=!L.length;$("lks").innerHTML=L.map(x=>{const p=x.key.split("|"),c=CI[x.k];return `<div class="lk"><span>${esc(p[2])} <span class="xs">${esc(p[1])}</span> → ${x.k==="-"?'<span class="xs">목록에 없음</span>':`<b>${esc(c?c.name:x.k)}</b>`}</span><button data-undo="${esc(x.key)}">되돌리기</button></div>`}).join("")
+  }catch(e){$("msg").textContent=e.message;$("st").hidden=false}}
+// 앱 단지 목록 (core.js) 으로 후보를 골라요
+const C=(typeof RAW!=="undefined"?RAW:[]).map(r=>({id:r[0],name:String(r[1]).replace(/\s*\(분양\)$/,""),dong:DONGS[r[2]],gu:DGU[r[2]]})),CI=Object.fromEntries(C.map(c=>[c.id,c]));
+let UN=[];const done=new Set();
+const nm=s=>String(s||"").replace(/\([^)]*\)/g,"").replace(/아파트|APT|apt|단지|\s|·|-/g,"").toLowerCase();
+const bg=s=>{const o=new Set();for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));if(s.length===1)o.add(s);return o};
+const sim=(a,b)=>{const A=bg(a),B=bg(b);if(!A.size||!B.size)return 0;let n=0;for(const x of A)if(B.has(x))n++;return 2*n/(A.size+B.size)};
+function cands(u){const a=nm(u.name);return C.filter(c=>c.gu===u.gu).map(c=>{const b=nm(c.name);let s=sim(a,b);if(a&&b&&(a.includes(b)||b.includes(a)))s+=.3;if(c.dong===u.dong)s+=.25;return {c,s}}).filter(x=>x.s>=.35).sort((x,y)=>y.s-x.s).slice(0,3)}
+function drawUn(){const L=UN.filter(u=>!done.has(u.gu+"|"+u.dong+"|"+u.name)).map(u=>({u,cs:cands(u)})),noC=L.filter(x=>!x.cs.length);
+  L.sort((a,b)=>(b.cs.length?1:0)-(a.cs.length?1:0)||b.u.n-a.u.n);
+  $("bulk").hidden=!noC.length;$("bulk").textContent=`후보 없는 ${noC.length}개 한꺼번에 '목록에 없음'`;$("bulk").dataset.keys=JSON.stringify(noC.map(x=>x.u.gu+"|"+x.u.dong+"|"+x.u.name));
+  $("un").innerHTML=L.map(({u,cs},i)=>{const key=u.gu+"|"+u.dong+"|"+u.name;
+  return `<div class="u" data-key="${esc(key)}"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(u.name)}</b><br><span class="xs">${esc(u.gu)} ${esc(u.dong)}${u.jibun?" "+esc(u.jibun):""}</span></span><span class="num" style="white-space:nowrap">${u.n}건<br><span class="xs" style="font-weight:500">${u.m||1}개월</span></span></div>
+    <div class="cands">${cs.map((x,j)=>`<button class="c${j===0&&x.s>=.8?" best":""}" data-link="${x.c.id}">${esc(x.c.name)}${x.c.dong!==u.dong?` <span class="xs">${esc(x.c.dong)}</span>`:""}</button>`).join("")}<button class="c no" data-link="-">목록에 없음</button></div>
+    <input class="srch" data-q="${esc(u.gu)}" placeholder="다른 단지 검색 (${esc(u.gu)})" autocomplete="off"><div class="cands" data-res></div></div>`}).join("")||'<div class="xs" style="margin-top:8px">남은 게 없어요 👍</div>'}
+async function setMap(key,k){const r=await fetch("/api/admin/sync?tmap=1",{method:"POST",headers:{"x-admin-key":$("key").value.trim(),"content-type":"application/json"},body:JSON.stringify({key,k})});if(r.status===403)throw new Error("운영자 키가 맞지 않아요");const d=await r.json();if(d.error)throw new Error(d.error);return d}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.link){const w=b.closest("[data-key]"),key=w.dataset.key;b.disabled=true;try{await setMap(key,b.dataset.link);done.add(key);w.remove();$("msg").textContent=b.dataset.link==="-"?"목록에 없음으로 숨겼어요":`이었어요 → ${CI[b.dataset.link]?CI[b.dataset.link].name:""} · ${key.split("|")[0]} 12개월을 다시 받아요`;$("msg").scrollIntoView({block:"nearest"})}catch(x){alert(x.message);b.disabled=false}}
+  if(b.dataset.undo){b.disabled=true;try{await setMap(b.dataset.undo,"");await load()}catch(x){alert(x.message);b.disabled=false}}});
+document.addEventListener("input",e=>{const t=e.target;if(!t.classList.contains("srch"))return;const q=nm(t.value),out=t.nextElementSibling;
+  out.innerHTML=q.length<1?"":C.filter(c=>nm(c.name).includes(q)).sort((a,b)=>(b.gu===t.dataset.q)-(a.gu===t.dataset.q)).slice(0,8).map(c=>`<button class="c" data-link="${c.id}">${esc(c.name)} <span class="xs">${esc(c.gu===t.dataset.q?c.dong:c.gu+" "+c.dong)}</span></button>`).join("")});
+// 실거래 빠르게 채우기: 3건씩 계속 돌려요
+let FAST=false,KFAST=false;
+$("fast").onclick=async()=>{if(FAST){FAST=false;return}FAST=true;$("fast").textContent="멈추기";let n=0,fail=0;
+  while(FAST){try{const r=await call("POST3");const D=r.done||[];if(r.error){$("msg").textContent=r.error;break}if(!D.length){$("msg").textContent="다 받았어요 (모두 최신)";break}
+      n+=D.length;fail=D.every(x=>x.err)?fail+1:0;const x=D[D.length-1];$("msg").textContent=`${n}건 처리 · 마지막 ${x.key}${x.err?" 실패: "+x.err:` ${x.n}건`}`;if(fail>=3){$("msg").textContent+=" · 연속 실패라 멈췄어요";break}
+      if(n%9===0)await load()}catch(e){$("msg").textContent=e.message;break}}
+  FAST=false;$("fast").textContent="빠르게 채우기 (페이지 켜 둔 동안 계속)";await load()};
+async function kcall(m,q=""){for(let i=0;;i++){const r=await fetch("/api/admin/kapt"+q,{method:m,headers:{"x-admin-key":$("key").value.trim()}});if(r.status===403)throw new Error("운영자 키가 맞지 않아요");
+  const t=await r.text();try{return JSON.parse(t)}catch(e){if(i>=2)throw new Error("서버가 잠깐 응답하지 않아요. 조금 뒤 다시 눌러 주세요");await new Promise(z=>setTimeout(z,3000))}}}
+async function kload(){try{const d=await kcall("GET");$("kd").textContent=`${d.ok.toLocaleString()} / ${d.total.toLocaleString()}`;$("kbar").style.width=(d.total?d.ok/d.total*100:0)+"%";$("ke").textContent=d.err+"곳";$("kf").textContent=d.diffN+"곳";
+  $("kerr").innerHTML=d.errors.map(e=>`<div class="row"><span class="err">${esc(e.e)}</span><span class="num">${e.n}</span></div>${e.id?`<div class="xs" style="word-break:break-all">예: ${esc(e.name)} (${esc(e.id)}) <a href="#" data-kp="${esc(e.id)}" style="color:#b8860b;font-weight:700">이 단지로 진단</a>${e.raw?`<br>응답: ${esc(e.raw)}`:""}</div>`:""}`).join("");
+  $("kdiff").innerHTML=d.diff.length?`<div class="xs" style="margin-top:10px;font-weight:700">앱 값 → 공식 값 · 크게 다른 단지는 고르기 전까지 앱 값을 써요</div><div class="xs">분양·임대가 따로 등록됐거나 오피스텔이 포함된 경우가 많아요. 실제 세대수를 아는 쪽을 골라 주세요.</div>`+d.diff.map(x=>`<div style="padding:8px 0;border-top:1px solid #eef1f5"><div class="row" style="border:0;padding:0"><span><b>${esc(x.name||x.id)}</b></span><span class="xs" style="text-align:right">${x.units[0]!==x.units[1]?`${x.units[0]}→<b>${x.units[1]}</b>세대`:""}${x.year[0]!==x.year[1]&&x.year[1]?` ${x.year[0]}→<b>${x.year[1]}</b>년`:""}</span></div>
+    <div class="cands" style="margin-top:6px"><button class="c${x.pick!=="k"?" best":""}" data-kpick="a" data-id="${x.id}">앱 값 유지${x.pick!=="k"?" ✓":""}</button><button class="c${x.pick==="k"?" best":""}" data-kpick="k" data-id="${x.id}">공식 값 쓰기${x.pick==="k"?" ✓":""}</button></div></div>`).join(""):""}catch(e){$("kmsg").textContent=e.message}}
+$("kfast").onclick=async()=>{if(KFAST){KFAST=false;return}KFAST=true;$("kfast").textContent="멈추기";let n=0,ok=0,fail=0;
+  while(KFAST){try{const r=await kcall("POST","?n=20");if(r.error){$("kmsg").textContent=r.error;break}if(r.paused&&!(r.done||[]).length){$("kmsg").textContent=r.paused;break}const D=r.done||[];if(!D.length){$("kmsg").textContent=r.left?"이번엔 받은 게 없어요. 잠시 뒤 다시 눌러 주세요":"다 받았어요";break}
+      n+=D.length;ok+=D.filter(x=>x.ok).length;fail=D.every(x=>x.err&&!/미등록|일시 오류/.test(x.err))?fail+1:0;$("kmsg").textContent=`${n}곳 처리 · 성공 ${ok} · 남은 ${r.left}`+(D.find(x=>x.err)?` · 최근 실패: ${D.find(x=>x.err).err.split(" | ")[0]}`:"");
+      if(fail>=2){$("kmsg").textContent+=" · 연속 실패라 멈췄어요. 연결 진단을 눌러 보세요";break}if(n%50===0)await kload()}catch(e){$("kmsg").textContent=e.message;break}}
+  KFAST=false;$("kfast").textContent="빠르게 채우기";await kload()};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-kp]");if(!a)return;e.preventDefault();kping(a.dataset.kp)});
+$("kping").onclick=()=>kping("A13880105");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-kpick]");if(!b)return;b.disabled=true;try{const r=await fetch("/api/admin/kapt?pick=1",{method:"POST",headers:{"x-admin-key":$("key").value.trim(),"content-type":"application/json"},body:JSON.stringify({id:b.dataset.id,pick:b.dataset.kpick})});if(r.status===403)throw new Error("운영자 키가 맞지 않아요");await kload()}catch(x){alert(x.message);b.disabled=false}});
+async function kping(id){$("kping").disabled=true;$("kmsg").textContent=`K-apt 서버에 ${id} 물어보는 중…`;$("kmsg").scrollIntoView({block:"nearest"});try{const d=await kcall("GET","?ping="+id);
+  $("kmsg").innerHTML=(Array.isArray(d)?d:[]).map(x=>`<div class="row"><span>${x.op.includes("Bass")?"기본정보 "+(x.op.endsWith("V4")?"V4":"V5"):"상세정보"}</span><span>${x.error?`<span class="err">${esc(x.error)}</span>`:`OK · 항목 ${x.fields}개`} · ${(x.ms/1000).toFixed(1)}초</span></div>${x.head?`<div class="xs" style="word-break:break-all;max-height:90px;overflow:auto">${esc(x.head)}</div>`:""}`).join("")}catch(e){$("kmsg").textContent=e.message}$("kping").disabled=false}
+$("bulk").onclick=async()=>{const K=JSON.parse($("bulk").dataset.keys||"[]");if(!K.length||!confirm(`${K.length}개를 '목록에 없음'으로 숨길까요? (최근 처리한 것에서 되돌릴 수 있어요)`))return;
+  $("bulk").disabled=true;let n=0;for(const k of K){try{await setMap(k,"-");done.add(k);n++;if(n%10===0)$("bulk").textContent=`숨기는 중 ${n}/${K.length}`}catch(e){alert(e.message);break}}
+  $("bulk").disabled=false;$("msg").textContent=`${n}개를 '목록에 없음'으로 숨겼어요`;await load()};
+async function pcall(m,q=""){const r=await fetch("/api/admin/presale"+q,{method:m,headers:{"x-admin-key":$("key").value.trim()}});if(r.status===403)throw new Error("운영자 키가 맞지 않아요");const x=await r.text();try{return JSON.parse(x)}catch(e){throw new Error(`서버 응답 오류 (HTTP ${r.status}) · ${x.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,160)}`)}}
+async function pload(){try{const d=await pcall("GET");$("pd").textContent=d.total+"건";$("pf").textContent=`${d.types} · ${d.geo} · ${d.cmp} · ${d.score}`;$("pl").textContent=t(d.last);
+  if(!d.kakao)$("pmsg").textContent="KAKAO_REST_KEY 가 없어 좌표를 못 받아요";if(d.errors.length)$("pmsg").innerHTML=d.errors.map(e=>`<div class="row"><span>${esc(e.name||e.id)}</span><span class="err">${esc(e.err)}</span></div>`).join("")}catch(e){$("pmsg").textContent=e.message}}
+$("prun").onclick=async()=>{$("prun").disabled=true;$("pmsg").textContent="받는 중… (최대 1분)";try{const r=await pcall("POST");$("pmsg").textContent=r.error?r.error:`공고 ${r.list}건 · 새 공고 ${r.added}건 · 이번에 채운 것 ${(r.done||[]).length}개${(r.done||[]).length?" · 한 번 더 누르면 이어서 받아요":""}`;await pload()}catch(e){$("pmsg").textContent=e.message}$("prun").disabled=false};
+$("pping").onclick=async()=>{$("pping").disabled=true;$("pmsg").textContent="청약홈 서버에 물어보는 중…";try{const d=await pcall("GET","?ping=1");$("pmsg").innerHTML=(Array.isArray(d)?d:[]).map(x=>`<div class="row"><span>${esc(x.op)}</span><span>${x.error?`<span class="err">${esc(x.error)}</span>`:`OK · ${x.n}건`} · ${(x.ms/1000).toFixed(1)}초</span></div>${x.head?`<div class="xs" style="word-break:break-all;margin-bottom:6px">${esc(x.head)}</div>`:""}`).join("")}catch(e){$("pmsg").textContent=e.message}$("pping").disabled=false};
+$("load").onclick=()=>{load();kload();pload()};
+$("run").onclick=async()=>{$("run").disabled=true;$("msg").textContent="받는 중…";try{const r=await call("POST");const x=(r.done||[])[0];
+  $("msg").textContent=r.error?r.error:!x?"지금은 받을 작업이 없어요 (모두 최신)":x.err?`${x.key} 실패: ${x.err}`:`${x.key} · ${x.n}건 저장 · 못 찾은 단지 ${x.miss}곳`;await load()}catch(e){$("msg").textContent=e.message}$("run").disabled=false};
+$("ping").onclick=async()=>{$("ping").disabled=true;$("msg").textContent="국토부 서버에 연결해 보는 중… (최대 30초)";try{const r=await fetch("/api/admin/sync?ping=1",{headers:{"x-admin-key":$("key").value.trim()}});const d=await r.json();
+  $("msg").innerHTML=(Array.isArray(d)?d:[]).map(x=>`<div class="row"><span>${x.scheme}</span><span>${x.error?`<span class="err">${esc(x.error)}</span>`:`${x.status} · ${esc(x.code||"")} ${esc(x.msg||"")} · ${x.total||0}건`} · ${(x.ms/1000).toFixed(1)}초</span></div>${x.head&&!/^0+$/.test(x.code||"")?`<div class="err">${esc(x.head)}</div>`:""}`).join("")}catch(e){$("msg").textContent=e.message}$("ping").disabled=false};
+if($("key").value){load();kload();pload()}
+</script>
+</body>
+</html>

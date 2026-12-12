@@ -1,14 +1,29 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "jangteo-tongshin",
-  "compatibility_date": "2026-05-29",
-  "observability": {
-    "enabled": true
-  },
+  "name": "boss-apartment",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "."
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/p/*", "/d/*", "/r/*", "/apt/*", "/dong/*", "/gu", "/gu/*", "/sitemap.xml", "/robots.txt"]
   },
-  "compatibility_flags": [
-    "nodejs_compat"
-  ]
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "daejang",
+      "database_id": "0bcbdd29-6d64-410e-b130-d3dec3e28515"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 14-21 * * *", "3-58/5 0-12 * * *"]
+  },
+  "routes": [
+    { "pattern": "daejang.app", "custom_domain": true },
+    { "pattern": "www.daejang.app", "custom_domain": true }
+  ],
+  "vars": {
+    "ALLOW_GUEST": "0",
+    "CANON": "daejang.app",
+    "MOVE_OLD": "1"
+  }
 }
